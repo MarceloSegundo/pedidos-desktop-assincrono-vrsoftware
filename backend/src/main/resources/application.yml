@@ -1,0 +1,29 @@
+spring:
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:pedidos}
+    password: ${RABBITMQ_PASSWORD:pedidos}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    ssl:
+      enabled: ${RABBITMQ_SSL:false}
+    connection-timeout: 3s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        concurrency: 3
+        max-concurrency: 3
+        prefetch: 1
+        default-requeue-rejected: false
+
+pedidos:
+  filas:
+    sufixo: marcelo-segundo
+  publicacao:
+    timeout: 5s
