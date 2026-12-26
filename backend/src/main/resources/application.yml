@@ -28,3 +28,8 @@ pedidos:
     sufixo: marcelo-segundo
   publicacao:
     timeout: 5s
+
+logging:
+  level:
+    # O PedidoConsumer já registra as falhas; sem isto, cada rejeição repete a stack trace completa.
+    org.springframework.amqp.rabbit.listener.ConditionalRejectingErrorHandler: error
