@@ -21,15 +21,19 @@ import br.com.pedidos.backend.service.PedidoService;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 @WebMvcTest(PedidoController.class)
+@ExtendWith(OutputCaptureExtension.class)
 class PedidoControllerTest {
 
     private static final UUID ID = UUID.fromString("3f0c8f3e-5d0b-4a55-9a53-0f5b8a4f7c11");
@@ -134,6 +138,33 @@ class PedidoControllerTest {
     @Test
     void errosDoProprioSpringUsamOMesmoFormato() throws Exception {
         verificarErro(mockMvc.perform(delete("/api/pedidos")), 405, "Method Not Allowed");
+    }
+
+    @Test
+    void registraRequisicoesNoLog(CapturedOutput log) throws Exception {
+        given(service.consultar(ID)).willReturn(SituacaoPedido.PROCESSANDO);
+
+        enviar(PEDIDO_VALIDO);
+        mockMvc.perform(get("/api/pedidos/status/{id}", ID));
+
+        assertThat(log).contains("POST /api/pedidos: id=" + ID
+                + ", produto=Teclado, quantidade=2, dataCriacao=2026-12-26T10:30");
+        assertThat(log).contains("GET /api/pedidos/status/" + ID + ": PROCESSANDO");
+    }
+
+    @Test
+    void registraRequisicaoInvalidaNoLog(CapturedOutput log) throws Exception {
+        enviar(json("\"Teclado\"", "0"));
+
+        assertThat(log).contains("quantidade deve ser maior que zero");
+    }
+
+    /** Sem isso, um cliente poderia forjar linhas de log pelo nome do produto. */
+    @Test
+    void produtoNaoQuebraLinhaDoLog(CapturedOutput log) throws Exception {
+        enviar(json("\"Teclado\\nlinha forjada\"", "2"));
+
+        assertThat(log).contains("produto=Teclado_linha forjada");
     }
 
     private ResultActions enviar(String corpo) throws Exception {

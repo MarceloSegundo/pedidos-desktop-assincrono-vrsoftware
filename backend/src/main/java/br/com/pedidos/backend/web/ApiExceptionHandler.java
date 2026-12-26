@@ -27,11 +27,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(PedidoDuplicadoException.class)
     public ResponseEntity<Object> tratarDuplicado(PedidoDuplicadoException e) {
+        log.warn(e.getMessage());
         return erro(HttpStatus.CONFLICT, e.getMessage());
     }
 
     @ExceptionHandler(PedidoNaoEncontradoException.class)
     public ResponseEntity<Object> tratarNaoEncontrado(PedidoNaoEncontradoException e) {
+        log.warn(e.getMessage());
         return erro(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
@@ -55,6 +57,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .sorted()
                 .collect(Collectors.joining("; "));
+        log.warn("Requisição inválida: {}", mensagem);
         return erro(status, mensagem);
     }
 
