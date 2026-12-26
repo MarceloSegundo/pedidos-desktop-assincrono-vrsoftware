@@ -33,7 +33,7 @@ public class PedidoController {
     public PedidoAceitoResponse receber(@Valid @RequestBody PedidoRequest request) {
         Pedido pedido = request.paraPedido();
         log.info("POST /api/pedidos: id={}, produto={}, quantidade={}, dataCriacao={}",
-                pedido.getId(), semQuebraDeLinha(pedido.getProduto()),
+                pedido.getId(), TextoParaLog.semQuebraDeLinha(pedido.getProduto()),
                 pedido.getQuantidade(), pedido.getDataCriacao());
         service.receber(pedido);
         return new PedidoAceitoResponse(pedido.getId());
@@ -44,10 +44,5 @@ public class PedidoController {
         SituacaoPedido situacao = service.consultar(id);
         log.info("GET /api/pedidos/status/{}: {}", id, situacao);
         return new StatusResponse(id, situacao);
-    }
-
-    /** Impede que o texto enviado pelo cliente crie linhas falsas no log. */
-    private static String semQuebraDeLinha(String texto) {
-        return texto.replaceAll("[\\r\\n]", "_");
     }
 }

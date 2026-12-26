@@ -64,7 +64,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException e, HttpHeaders headers, HttpStatus status, WebRequest request) {
-        log.warn("Corpo da requisição ilegível: {}", e.getMessage());
+        log.warn("Corpo da requisição ilegível: {}", TextoParaLog.semQuebraDeLinha(e.getMessage()));
         return erro(status, "JSON inválido");
     }
 

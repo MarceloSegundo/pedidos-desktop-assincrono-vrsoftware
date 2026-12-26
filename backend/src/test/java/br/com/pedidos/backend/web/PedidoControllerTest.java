@@ -167,6 +167,14 @@ class PedidoControllerTest {
         assertThat(log).contains("produto=Teclado_linha forjada");
     }
 
+    @Test
+    void idInvalidoNaoQuebraLinhaDoLog(CapturedOutput log) throws Exception {
+        enviar(PEDIDO_VALIDO.replace(ID.toString(), "abc\\nlinha forjada"))
+                .andExpect(status().isBadRequest());
+
+        assertThat(log).contains("linha forjada").doesNotContain("\nlinha forjada");
+    }
+
     private ResultActions enviar(String corpo) throws Exception {
         return mockMvc.perform(post("/api/pedidos").contentType(MediaType.APPLICATION_JSON).content(corpo));
     }
