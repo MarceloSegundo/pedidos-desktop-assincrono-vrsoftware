@@ -21,7 +21,7 @@ public class DesktopApplication {
         String endereco = System.getenv().getOrDefault("BACKEND_URL", URL_PADRAO);
         HttpUrl url = HttpUrl.parse(endereco);
         if (url == null) {
-            log.error("BACKEND_URL inválida: {}", endereco);
+            log.error("BACKEND_URL invalida: {}", endereco);
             JOptionPane.showMessageDialog(null, "BACKEND_URL inválida: " + endereco,
                     "Configuração inválida", JOptionPane.ERROR_MESSAGE);
             return;

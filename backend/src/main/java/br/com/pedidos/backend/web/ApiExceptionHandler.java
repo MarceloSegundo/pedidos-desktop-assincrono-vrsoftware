@@ -39,7 +39,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(PublicacaoException.class)
     public ResponseEntity<Object> tratarFalhaDePublicacao(PublicacaoException e) {
-        log.error("Pedido não publicado", e);
+        log.error("Pedido nao publicado", e);
         return erro(HttpStatus.SERVICE_UNAVAILABLE,
                 "Serviço de mensageria indisponível. Tente novamente em instantes.");
     }
@@ -57,14 +57,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .sorted()
                 .collect(Collectors.joining("; "));
-        log.warn("Requisição inválida: {}", mensagem);
+        log.warn("Requisicao invalida: {}", mensagem);
         return erro(status, mensagem);
     }
 
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException e, HttpHeaders headers, HttpStatus status, WebRequest request) {
-        log.warn("Corpo da requisição ilegível: {}", TextoParaLog.semQuebraDeLinha(e.getMessage()));
+        log.warn("Corpo da requisicao ilegivel: {}", TextoParaLog.semQuebraDeLinha(e.getMessage()));
         return erro(status, "JSON inválido");
     }
 

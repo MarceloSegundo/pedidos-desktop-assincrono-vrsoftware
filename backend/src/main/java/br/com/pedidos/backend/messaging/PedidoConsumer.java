@@ -40,7 +40,7 @@ public class PedidoConsumer {
             log.warn("Mensagem rejeitada: pedido sem id");
             throw new AmqpRejectAndDontRequeueException("Pedido sem id");
         }
-        log.info("Pedido {}: início do processamento", id);
+        log.info("Pedido {}: inicio do processamento", id);
         repository.atualizar(id, SituacaoPedido.PROCESSANDO);
         try {
             processador.processar(pedido);
@@ -64,7 +64,7 @@ public class PedidoConsumer {
             publisher.publicarStatus(StatusPedido.falha(id, mensagemErro));
             repository.atualizar(id, SituacaoPedido.FALHA);
         } catch (PublicacaoException e) {
-            log.error("Pedido {}: status de falha não publicado", id, e);
+            log.error("Pedido {}: status de falha nao publicado", id, e);
         }
         log.warn("Pedido {}: fim do processamento com falha: {}", id, mensagemErro);
         return new AmqpRejectAndDontRequeueException(mensagemErro, causa);

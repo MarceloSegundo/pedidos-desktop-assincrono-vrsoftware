@@ -49,7 +49,7 @@ class EnvioPedidoWorker extends SwingWorker<Void, Void> {
 
     private String mensagemPara(Throwable causa) {
         if (causa instanceof ApiException) {
-            log.warn("Pedido {} não enviado: {}", pedido.getId(), causa.getMessage());
+            log.warn("Pedido {} nao enviado: {}", pedido.getId(), causa.getMessage());
             return causa.getMessage();
         }
         log.error("Pedido {}: erro inesperado no envio", pedido.getId(), causa);

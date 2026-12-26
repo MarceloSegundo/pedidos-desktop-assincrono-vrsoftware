@@ -121,7 +121,7 @@ public class StatusPoller {
         if (erro.getTipo() == ApiException.Tipo.NAO_ENCONTRADO) {
             edt.execute(() -> listener.statusAtualizado(id, TextosStatus.NAO_ENCONTRADO));
         } else {
-            log.warn("Pedido {}: status não consultado: {}", id, erro.getMessage());
+            log.warn("Pedido {}: status nao consultado: {}", id, erro.getMessage());
         }
     }
 
