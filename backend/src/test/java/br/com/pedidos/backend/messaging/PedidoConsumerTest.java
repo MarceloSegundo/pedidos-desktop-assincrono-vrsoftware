@@ -88,14 +88,15 @@ class PedidoConsumerTest {
                 && "Erro inesperado no processamento".equals(s.getMensagemErro())));
     }
 
+    /** Sem conexão, a rejeição também não chega ao broker, que entrega o pedido de novo. */
     @Test
-    void rejeitaMesmoSemConseguirPublicarFalha() {
+    void naoGravaFalhaSemConseguirPublicarOAviso() {
         doThrow(new ExcecaoDeProcessamento("falha simulada")).when(processador).processar(pedido);
         doThrow(new PublicacaoException("fora", null)).when(publisher).publicarStatus(any(StatusPedido.class));
 
         verificarRejeicao(pedido);
 
-        assertThat(repository.buscar(pedido.getId())).contains(SituacaoPedido.FALHA);
+        assertThat(repository.buscar(pedido.getId())).contains(SituacaoPedido.PROCESSANDO);
     }
 
     @Test

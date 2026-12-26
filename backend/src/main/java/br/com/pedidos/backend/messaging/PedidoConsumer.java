@@ -55,13 +55,17 @@ public class PedidoConsumer {
         log.info("Pedido {}: fim do processamento com sucesso", id);
     }
 
+    /**
+     * A falha só é gravada depois de publicada. Se o broker caiu, a rejeição também não chega a ele,
+     * e o pedido será entregue de novo e poderá terminar com sucesso.
+     */
     private AmqpRejectAndDontRequeueException rejeitar(UUID id, String mensagemErro, RuntimeException causa) {
         try {
             publisher.publicarStatus(StatusPedido.falha(id, mensagemErro));
+            repository.atualizar(id, SituacaoPedido.FALHA);
         } catch (PublicacaoException e) {
             log.error("Pedido {}: status de falha não publicado", id, e);
         }
-        repository.atualizar(id, SituacaoPedido.FALHA);
         log.warn("Pedido {}: fim do processamento com falha: {}", id, mensagemErro);
         return new AmqpRejectAndDontRequeueException(mensagemErro, causa);
     }
