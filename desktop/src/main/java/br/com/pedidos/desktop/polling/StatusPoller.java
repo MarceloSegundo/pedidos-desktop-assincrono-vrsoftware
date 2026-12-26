@@ -101,9 +101,13 @@ public class StatusPoller {
         }
     }
 
+    /**
+     * O pedido não encontrado continua pendente: se o backend reiniciou, o status em memória se perdeu,
+     * mas o pedido pode estar na fila e ainda ser processado.
+     */
     private void tratarErro(UUID id, ApiException erro) {
         if (erro.getTipo() == ApiException.Tipo.NAO_ENCONTRADO) {
-            encerrar(id, TextosStatus.NAO_ENCONTRADO);
+            edt.execute(() -> listener.statusAtualizado(id, TextosStatus.NAO_ENCONTRADO));
         } else {
             log.warn("Pedido {}: status não consultado: {}", id, erro.getMessage());
         }

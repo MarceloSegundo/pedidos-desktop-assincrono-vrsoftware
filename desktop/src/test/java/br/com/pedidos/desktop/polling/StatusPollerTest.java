@@ -73,14 +73,15 @@ class StatusPollerTest {
         assertThat(poller.pendentes()).containsExactly(primeiro);
     }
 
+    /** Após um reinício, o backend perde o status, mas ainda processa os pedidos que estavam na fila. */
     @Test
-    void encerraQuandoNaoEncontrado() throws Exception {
+    void continuaConsultandoQuandoNaoEncontrado() throws Exception {
         given(api.consultarStatus(primeiro)).willThrow(erro(ApiException.Tipo.NAO_ENCONTRADO));
 
         StatusPoller poller = executarCiclo(primeiro);
 
         verify(listener).statusAtualizado(primeiro, "NÃO ENCONTRADO");
-        assertThat(poller.pendentes()).isEmpty();
+        assertThat(poller.pendentes()).containsExactly(primeiro);
     }
 
     @Test
