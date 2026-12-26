@@ -104,6 +104,8 @@ class StatusPollerTest {
         StatusPoller poller = executarCiclo(primeiro, segundo);
 
         verify(listener).statusAtualizado(segundo, "SUCESSO");
+        verify(listener).servidorIndisponivel("mensagem");
+        verify(listener, never()).servidorDisponivel();
         assertThat(poller.pendentes()).containsExactly(primeiro);
     }
 
@@ -121,6 +123,7 @@ class StatusPollerTest {
 
         verify(listener, timeout(5000)).statusAtualizado(primeiro, "SUCESSO");
         poller.parar();
+        esperarEdt();
 
         assertThat(consultasNaEdt).hasSize(3).containsOnly(false);
         assertThat(avisosNaEdt).hasSize(3).containsOnly(true);
@@ -161,6 +164,11 @@ class StatusPollerTest {
             poller.iniciar();
         });
         return poller;
+    }
+
+    /** O Mockito registra a chamada antes de executar a resposta; isto espera a resposta terminar. */
+    private static void esperarEdt() throws Exception {
+        SwingUtilities.invokeAndWait(() -> { });
     }
 
     private static ApiException erro(ApiException.Tipo tipo) {

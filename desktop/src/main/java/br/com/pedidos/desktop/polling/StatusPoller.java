@@ -73,6 +73,7 @@ public class StatusPoller {
 
     /** Bloqueia durante as requisições; deve rodar fora da EDT. */
     void executarCiclo(List<UUID> ids) {
+        String erroDoServidor = null;
         for (UUID id : ids) {
             try {
                 tratarSituacao(id, api.consultarStatus(id));
@@ -81,10 +82,21 @@ public class StatusPoller {
                     edt.execute(() -> listener.servidorIndisponivel(e.getMessage()));
                     return;
                 }
+                if (e.getTipo() == ApiException.Tipo.ERRO_SERVIDOR) {
+                    erroDoServidor = e.getMessage();
+                }
                 tratarErro(id, e);
             }
         }
-        edt.execute(listener::servidorDisponivel);
+        avisarSituacaoDoServidor(erroDoServidor);
+    }
+
+    private void avisarSituacaoDoServidor(String erro) {
+        if (erro == null) {
+            edt.execute(listener::servidorDisponivel);
+        } else {
+            edt.execute(() -> listener.servidorIndisponivel(erro));
+        }
     }
 
     private void tratarSituacao(UUID id, SituacaoPedido situacao) {
